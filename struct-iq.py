@@ -1,3 +1,74 @@
+import streamlit as st
+import pandas as pd
+import json
+import re
+import io
+from snowflake.snowpark.context import get_active_session
+from datetime import datetime
+
+st.set_page_config(page_title="StructIQ", page_icon="📄", layout="wide", initial_sidebar_state="expanded")
+session = get_active_session()
+
+# Ensure we use ACCOUNTADMIN role for full access
+try:
+    session.sql("USE ROLE ACCOUNTADMIN").collect()
+except:
+    pass  # May already be using correct role or not have permission to switch
+
+# =============================================================================
+# GLOBAL STYLES
+# =============================================================================
+
+def inject_global_styles():
+    st.markdown("""<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html,body,[class*="css"]{font-family:'Inter',sans-serif!important;background-color:#FFFFFF!important;color:#1E293B!important}
+    #MainMenu{visibility:hidden}footer{visibility:hidden}
+    .main,.block-container{background-color:#FFFFFF!important}
+    .stApp{background-color:#FFFFFF!important}
+    .block-container{padding-top:1rem;max-width:1280px}
+    .stButton>button{border-radius:8px!important;font-family:'Inter',sans-serif!important;font-weight:500!important}
+    .stButton>button[kind="primary"]{background-color:#1570EF!important;color:#FFF!important;border:none!important}
+    .stButton>button[kind="secondary"]{background-color:#EEF1F5!important;color:#2D3A4A!important;border:none!important}
+    section[data-testid="stSidebar"]{background-color:#FFFFFF!important;border-right:1px solid #E2E8F0}
+    section[data-testid="stSidebar"]>div{padding-top:0;background-color:#FFFFFF!important}
+    section[data-testid="stSidebar"] .stButton>button{text-align:left!important;justify-content:flex-start!important}
+    .glass-card{background:#FFFFFF;border:1px solid #DDE3EB;border-radius:8px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.05);margin-bottom:12px}
+    .section-header{font-size:20px;font-weight:600;color:#1E293B;margin:24px 0 16px 0;padding-bottom:8px;border-bottom:2px solid #1570EF}
+    .page-title{font-size:24px;font-weight:600;color:#1E293B;margin-bottom:4px}
+    .page-subtitle{font-size:14px;color:#6B7A8D;margin-bottom:24px}
+    .stTabs [data-baseweb="tab-list"]{gap:8px}
+    .stTabs [data-baseweb="tab"]{background-color:#F5F7FA;border-radius:8px 8px 0 0;padding:10px 20px;font-weight:500}
+    .stTabs [aria-selected="true"]{background-color:#1570EF!important;color:#FFFFFF!important}
+    [data-testid="stDataFrame"]{background-color:#FFFFFF!important}
+    [data-testid="stDataFrame"] > div{background-color:#FFFFFF!important}
+    .stDataFrame{background-color:#FFFFFF!important}
+    [data-testid="stFileUploader"]{background-color:#FFFFFF!important}
+    [data-testid="stFileUploader"] section{background-color:#FAFBFC!important;border:2px dashed #E2E8F0!important;border-radius:12px!important}
+    [data-testid="stTextInput"] input{background-color:#FFFFFF!important;color:#1E293B!important;border:1px solid #E2E8F0!important;border-radius:8px!important}
+    [data-testid="stSelectbox"] > div{background-color:#FFFFFF!important}
+    /* Force light mode on all dropdowns, popovers, and menus */
+    [data-baseweb="popover"]{background-color:#FFFFFF!important}
+    [data-baseweb="popover"] > div{background-color:#FFFFFF!important}
+    [data-baseweb="menu"]{background-color:#FFFFFF!important}
+    [data-baseweb="menu"] li{background-color:#FFFFFF!important;color:#1E293B!important}
+    [data-baseweb="menu"] li:hover{background-color:#F5F7FA!important}
+    [data-baseweb="select"] > div{background-color:#FFFFFF!important;color:#1E293B!important}
+    [data-baseweb="select"] span{color:#1E293B!important}
+    [role="listbox"]{background-color:#FFFFFF!important}
+    [role="listbox"] li{background-color:#FFFFFF!important;color:#1E293B!important}
+    [role="listbox"] li:hover{background-color:#F5F7FA!important}
+    [role="option"]{background-color:#FFFFFF!important;color:#1E293B!important}
+    [role="option"]:hover{background-color:#F5F7FA!important}
+    /* Multiselect and other inputs */
+    [data-testid="stMultiSelect"] > div{background-color:#FFFFFF!important}
+    [data-baseweb="tag"]{background-color:#EEF1F5!important;color:#1E293B!important}
+    /* Table styling */
+    table{background-color:#FFFFFF!important;color:#1E293B!important}
+    th,td{background-color:#FFFFFF!important;color:#1E293B!important}
+    thead tr{background-color:#F8FAFC!important}
+    </style>""", unsafe_allow_html=True)
+
 def main():
     inject_global_styles()
     
