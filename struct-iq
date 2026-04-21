@@ -1,0 +1,143 @@
+def main():
+    inject_global_styles()
+    
+    # Custom sidebar styles
+    st.markdown("""
+    <style>
+    /* Sidebar styling */
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #E5E9F0 !important;
+    }
+    section[data-testid="stSidebar"] > div {
+        padding-top: 0 !important;
+    }
+    
+    /* Hide default sidebar buttons styling */
+    section[data-testid="stSidebar"] .stButton > button {
+        background: transparent !important;
+        border: none !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        padding: 12px 16px !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        color: #4A5568 !important;
+        border-radius: 8px !important;
+        margin: 2px 8px !important;
+        width: calc(100% - 16px) !important;
+    }
+    section[data-testid="stSidebar"] .stButton > button:hover {
+        background: #F0F4FF !important;
+        color: #3B82F6 !important;
+    }
+    
+    /* Navigation item styling */
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin: 2px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 500;
+        color: #4A5568;
+        transition: all 0.15s ease;
+        text-decoration: none;
+    }
+    .nav-item:hover {
+        background: #F0F4FF;
+        color: #3B82F6;
+    }
+    .nav-item.active {
+        background: #EEF2FF;
+        color: #3B82F6;
+    }
+    .nav-item svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Sidebar navigation
+    with st.sidebar:
+        # Logo and title
+        st.markdown("""
+<table style="padding: 20px 16px 24px 16px; border-collapse: collapse;"><tr>
+<td style="width: 40px; vertical-align: middle;">
+<div style="width: 40px; height: 40px; background: #3B82F6; border-radius: 10px; text-align: center; line-height: 40px;">
+<span style="color: white; font-size: 20px; font-weight: 700;">S</span>
+</div>
+</td>
+<td style="vertical-align: middle; padding-left: 12px;">
+<span style="font-size: 20px; font-weight: 700; color: #1E293B;">StructIQ</span>
+</td>
+</tr></table>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("<div style='height: 1px; background: #E5E9F0; margin: 0 16px 12px 16px;'></div>", unsafe_allow_html=True)
+        
+        # Navigation with SVG icons
+        nav_items = [
+            ("Home", "home", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>'),
+            ("Dashboard", "dashboard", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>'),
+            ("Document Upload", "documents", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>'),
+            ("Data Sources", "sources", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>'),
+            ("Templates", "templates", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>'),
+            ("Copilot", "copilot", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'),
+            ("Benchmarks", "analytics", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'),
+            ("Audit Log", "audit", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'),
+            ("Resources", "resources", '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>')
+        ]
+        
+        if "current_page" not in st.session_state:
+            st.session_state.current_page = "home"
+        
+        for label, page_key, icon_svg in nav_items:
+            is_active = st.session_state.current_page == page_key
+            bg_color = "#EEF2FF" if is_active else "transparent"
+            text_color = "#3B82F6" if is_active else "#64748B"
+            font_weight = "600" if is_active else "500"
+            
+            col1, col2 = st.columns([1, 11])
+            with col1:
+                st.markdown(f"""
+                <div style="color: {text_color}; padding-top: 8px;">
+                    {icon_svg}
+                </div>
+                """, unsafe_allow_html=True)
+            with col2:
+                if st.button(label, key=f"nav_{page_key}", use_container_width=True):
+                    st.session_state.current_page = page_key
+                    st.rerun()
+    
+    # Main content area
+    page = st.session_state.current_page
+    
+    if page == "home":
+        render_home()
+    elif page == "dashboard":
+        render_dashboard()
+    elif page == "documents":
+        render_documents()
+    elif page == "sources":
+        render_sources()
+    elif page == "templates":
+        render_templates()
+    elif page == "copilot":
+        render_copilot()
+    elif page == "analytics":
+        render_analytics()
+    elif page == "audit":
+        render_analytics()  # Reuse analytics for audit log
+    elif page == "resources":
+        render_resources()
+    else:
+        render_home()
+
+if __name__ == "__main__":
+    main()
